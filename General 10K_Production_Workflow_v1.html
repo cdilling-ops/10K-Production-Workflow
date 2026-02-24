@@ -1,0 +1,714 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Form 10-K Annual Report — Production Workflow</title>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js"></script>
+<style>
+  :root {
+    --navy: #1E2761;
+    --ice: #CADCFC;
+    --white: #FFFFFF;
+    --bg: #F0F2F5;
+    --card: #FFFFFF;
+    --text: #2E3440;
+    --muted: #6B7280;
+    --border: #E5E7EB;
+    /* Role colours */
+    --r-acct: #2563EB;
+    --r-acct-bg: #DBEAFE;
+    --r-audit: #7C3AED;
+    --r-audit-bg: #EDE9FE;
+    --r-mgmt: #059669;
+    --r-mgmt-bg: #D1FAE5;
+    --r-legal: #EA580C;
+    --r-legal-bg: #FFEDD5;
+    --r-sec: #DC2626;
+    --r-sec-bg: #FEE2E2;
+    --r-tax: #0891B2;
+    --r-tax-bg: #CFFAFE;
+    --r-fpa: #CA8A04;
+    --r-fpa-bg: #FEF9C3;
+    --r-hr: #DB2777;
+    --r-hr-bg: #FCE7F3;
+    /* LLM colours */
+    --llm-green: #059669;
+    --llm-green-bg: #D1FAE5;
+    --llm-yellow: #CA8A04;
+    --llm-yellow-bg: #FEF9C3;
+    --llm-red: #DC2626;
+    --llm-red-bg: #FEE2E2;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; background: var(--bg); color: var(--text); line-height: 1.5; }
+
+  /* HEADER */
+  .hero {
+    background: linear-gradient(135deg, var(--navy) 0%, #3B4F8A 100%);
+    color: var(--white); padding: 48px 40px 40px; text-align: center;
+  }
+  .hero h1 { font-size: 32px; font-weight: 700; letter-spacing: -0.5px; margin-bottom: 8px; }
+  .hero .tagline { font-size: 16px; opacity: 0.85; margin-bottom: 24px; }
+  .hero-stats {
+    display: flex; justify-content: center; gap: 16px; flex-wrap: wrap;
+  }
+  .hero-stat {
+    background: rgba(255,255,255,0.12); border: 1px solid rgba(255,255,255,0.2);
+    border-radius: 10px; padding: 14px 24px; min-width: 130px; text-align: center;
+  }
+  .hero-stat .num { font-size: 28px; font-weight: 700; }
+  .hero-stat .label { font-size: 11px; text-transform: uppercase; letter-spacing: 1px; opacity: 0.8; }
+
+  /* CONTAINER */
+  .container { max-width: 1200px; margin: 0 auto; padding: 30px 24px; }
+
+  /* CARDS */
+  .card {
+    background: var(--card); border-radius: 12px; padding: 28px 32px;
+    box-shadow: 0 1px 4px rgba(0,0,0,0.06); margin-bottom: 24px;
+  }
+  .card h2 {
+    font-size: 20px; font-weight: 700; color: var(--navy); margin-bottom: 16px;
+    padding-bottom: 10px; border-bottom: 2px solid var(--ice);
+  }
+  .card h3 { font-size: 16px; font-weight: 600; color: var(--navy); margin: 16px 0 8px; }
+  .card p { font-size: 14px; color: var(--text); margin-bottom: 10px; }
+
+  /* WHAT IS A 10-K */
+  .explainer {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 20px;
+    font-size: 14px;
+  }
+  .explainer-box {
+    background: var(--bg); border-radius: 8px; padding: 16px 20px;
+  }
+  .explainer-box h4 {
+    font-size: 13px; text-transform: uppercase; letter-spacing: 0.5px;
+    color: var(--muted); margin-bottom: 8px;
+  }
+  .explainer-box ul { padding-left: 18px; }
+  .explainer-box li { margin-bottom: 4px; }
+
+  /* ROLES LEGEND */
+  .roles-grid {
+    display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px;
+  }
+  .role-chip {
+    display: flex; align-items: center; gap: 10px;
+    padding: 10px 14px; border-radius: 8px; font-size: 13px; font-weight: 500;
+    border-left: 4px solid;
+  }
+  .role-chip .step-count {
+    margin-left: auto; font-size: 12px; font-weight: 700;
+    background: rgba(0,0,0,0.06); border-radius: 12px; padding: 2px 10px;
+  }
+
+  /* LLM OPPORTUNITY */
+  .llm-bar {
+    display: flex; border-radius: 8px; overflow: hidden; height: 36px; margin: 16px 0;
+  }
+  .llm-bar div {
+    display: flex; align-items: center; justify-content: center;
+    font-size: 12px; font-weight: 700; color: var(--white);
+  }
+  .llm-legend { display: flex; gap: 24px; font-size: 13px; justify-content: center; }
+  .llm-legend-item { display: flex; align-items: center; gap: 6px; }
+  .llm-swatch { width: 14px; height: 14px; border-radius: 3px; }
+
+  /* CRITICAL PATH */
+  .timeline {
+    display: flex; gap: 0; margin: 16px 0; position: relative;
+  }
+  .timeline-phase {
+    flex: 1; padding: 14px 12px; text-align: center; position: relative;
+    border-top: 4px solid; font-size: 12px;
+  }
+  .timeline-phase .phase-name { font-weight: 700; font-size: 13px; margin-bottom: 4px; }
+  .timeline-phase .phase-time { color: var(--muted); font-size: 11px; }
+  .timeline-arrow {
+    position: absolute; right: -8px; top: 50%; transform: translateY(-50%);
+    width: 0; height: 0; border-top: 8px solid transparent;
+    border-bottom: 8px solid transparent; border-left: 8px solid var(--navy);
+    z-index: 1;
+  }
+
+  /* CHAPTER DETAIL */
+  .chapter-grid { display: flex; flex-direction: column; gap: 16px; }
+
+  .chapter-card {
+    border-radius: 10px; border: 1px solid var(--border);
+    overflow: hidden; transition: box-shadow 0.2s;
+  }
+  .chapter-card:hover { box-shadow: 0 2px 12px rgba(0,0,0,0.08); }
+
+  .chapter-header {
+    display: flex; align-items: center; gap: 16px; padding: 14px 20px;
+    background: var(--navy); color: var(--white); cursor: pointer;
+    user-select: none;
+  }
+  .chapter-header .ch-num {
+    font-size: 24px; font-weight: 700; opacity: 0.6; min-width: 40px;
+  }
+  .chapter-header .ch-title { font-size: 15px; font-weight: 600; flex: 1; }
+  .chapter-header .ch-meta {
+    display: flex; gap: 12px; font-size: 11px; opacity: 0.8;
+  }
+  .chapter-header .ch-toggle { font-size: 18px; opacity: 0.6; transition: transform 0.2s; }
+
+  .chapter-body {
+    padding: 0;
+    max-height: 0; overflow: hidden; transition: max-height 0.3s ease, padding 0.3s ease;
+  }
+  .chapter-body.open { max-height: 3000px; padding: 16px 20px; }
+
+  .step-row {
+    display: grid; grid-template-columns: 32px 1fr 140px 80px;
+    gap: 12px; align-items: center; padding: 8px 0;
+    border-bottom: 1px solid #F3F4F6; font-size: 13px;
+  }
+  .step-row:last-child { border-bottom: none; }
+  .step-num {
+    font-weight: 700; font-size: 12px; color: var(--muted); text-align: center;
+  }
+  .step-desc { color: var(--text); }
+  .role-tag {
+    font-size: 11px; font-weight: 600; padding: 3px 10px; border-radius: 12px;
+    text-align: center; white-space: nowrap;
+  }
+  .llm-tag {
+    font-size: 10px; font-weight: 700; padding: 3px 8px; border-radius: 10px;
+    text-align: center;
+  }
+
+  /* GATE ROW */
+  .gate-row {
+    display: flex; align-items: center; gap: 12px; padding: 10px 16px;
+    background: linear-gradient(90deg, #EEF2FF, #F0F2F5); border-radius: 6px;
+    margin: 8px 0; font-size: 13px; font-weight: 600; color: #3B4F8A;
+    border-left: 4px solid #3B4F8A;
+  }
+  .gate-row .gate-icon { font-size: 16px; }
+
+  /* OVERVIEW CHART */
+  .mermaid-wrap { overflow-x: auto; padding: 10px 0; }
+  .mermaid { text-align: center; }
+
+  /* GLOSSARY */
+  .glossary-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 24px; font-size: 13px; }
+  .glossary-item { display: flex; gap: 8px; padding: 4px 0; }
+  .glossary-term { font-weight: 700; color: var(--navy); min-width: 90px; }
+  .glossary-def { color: var(--muted); }
+
+  /* FOOTER */
+  .footer {
+    text-align: center; padding: 24px; font-size: 12px; color: var(--muted);
+    border-top: 1px solid var(--border); margin-top: 20px;
+  }
+
+  @media (max-width: 900px) {
+    .roles-grid { grid-template-columns: repeat(2, 1fr); }
+    .explainer { grid-template-columns: 1fr; }
+    .step-row { grid-template-columns: 28px 1fr; }
+    .step-row .role-tag, .step-row .llm-tag { display: none; }
+  }
+
+  @media print {
+    .hero { padding: 24px; }
+    .chapter-body { max-height: none !important; padding: 12px 16px !important; }
+    .ch-toggle { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ═══════════════ HERO ═══════════════ -->
+<div class="hero">
+  <h1>Form 10-K Annual Report — Production Workflow</h1>
+  <p class="tagline">A step-by-step guide to assembling a public company's annual report from audit workpapers</p>
+  <div class="hero-stats">
+    <div class="hero-stat"><div class="num">12</div><div class="label">Chapters</div></div>
+    <div class="hero-stat"><div class="num">64</div><div class="label">Steps</div></div>
+    <div class="hero-stat"><div class="num">144</div><div class="label">Sub-Steps</div></div>
+    <div class="hero-stat"><div class="num">8</div><div class="label">Professional Roles</div></div>
+    <div class="hero-stat"><div class="num">4</div><div class="label">Quality Gates</div></div>
+    <div class="hero-stat"><div class="num">10–14</div><div class="label">Weeks (est.)</div></div>
+  </div>
+</div>
+
+<div class="container">
+
+<!-- ═══════════════ WHAT IS A 10-K? ═══════════════ -->
+<div class="card">
+  <h2>What Is a Form 10-K?</h2>
+  <p>A Form 10-K is the comprehensive annual report required by the SEC for all U.S. public companies. It is the single most important disclosure document a public company produces each year, combining audited financial statements with management's narrative analysis, risk disclosures, and corporate governance information. The document follows a prescribed structure (Parts I–IV) defined by SEC Regulation S-K and S-X.</p>
+  <div class="explainer">
+    <div class="explainer-box">
+      <h4>Document Structure (4 Parts, 18+ Items)</h4>
+      <ul>
+        <li><strong>Part I</strong> — Business, Risk Factors, Properties, Legal</li>
+        <li><strong>Part II</strong> — Financial Statements, MD&A, Controls</li>
+        <li><strong>Part III</strong> — Directors, Compensation, Ownership</li>
+        <li><strong>Part IV</strong> — Exhibits, Certifications, Signatures</li>
+      </ul>
+    </div>
+    <div class="explainer-box">
+      <h4>Why This Workflow Exists</h4>
+      <p>Producing a 10-K requires coordinating 8+ professional disciplines across hundreds of data points that must tie exactly between financial statements, footnotes, and narrative disclosures. This workflow decomposes that process into discrete, verifiable steps — enabling quality control, parallel workstreams, and AI-assisted production.</p>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════ ROLES ═══════════════ -->
+<div class="card">
+  <h2>Professional Roles</h2>
+  <p style="margin-bottom:14px;font-size:13px;color:var(--muted)">Each step is attributed to the professional function primarily responsible. Many steps involve collaboration, but one role owns the output.</p>
+  <div class="roles-grid">
+    <div class="role-chip" style="background:var(--r-acct-bg);border-color:var(--r-acct);color:var(--r-acct)">
+      Financial Reporting<span class="step-count">~55 steps</span>
+    </div>
+    <div class="role-chip" style="background:var(--r-audit-bg);border-color:var(--r-audit);color:var(--r-audit)">
+      External Auditor<span class="step-count">~16 steps</span>
+    </div>
+    <div class="role-chip" style="background:var(--r-mgmt-bg);border-color:var(--r-mgmt);color:var(--r-mgmt)">
+      Management / CFO<span class="step-count">~24 steps</span>
+    </div>
+    <div class="role-chip" style="background:var(--r-legal-bg);border-color:var(--r-legal);color:var(--r-legal)">
+      Internal Legal<span class="step-count">~18 steps</span>
+    </div>
+    <div class="role-chip" style="background:var(--r-sec-bg);border-color:var(--r-sec);color:var(--r-sec)">
+      SEC / External Counsel<span class="step-count">~10 steps</span>
+    </div>
+    <div class="role-chip" style="background:var(--r-tax-bg);border-color:var(--r-tax);color:var(--r-tax)">
+      Tax<span class="step-count">~12 steps</span>
+    </div>
+    <div class="role-chip" style="background:var(--r-fpa-bg);border-color:var(--r-fpa);color:var(--r-fpa)">
+      FP&A / Treasury<span class="step-count">~14 steps</span>
+    </div>
+    <div class="role-chip" style="background:var(--r-hr-bg);border-color:var(--r-hr);color:var(--r-hr)">
+      Compensation / HR<span class="step-count">~6 steps</span>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════ LLM OPPORTUNITY ═══════════════ -->
+<div class="card">
+  <h2>AI / LLM Opportunity Classification</h2>
+  <p style="margin-bottom:8px;font-size:13px;color:var(--muted)">Based on actual testing against frontier LLMs. GREEN = autonomous extraction and formatting. YELLOW = LLM drafts with human review. RED = physical human action required (signatures, board votes, attestations).</p>
+  <div class="llm-bar">
+    <div style="width:28%;background:var(--llm-green)">28% GREEN</div>
+    <div style="width:69%;background:var(--llm-yellow)">69% YELLOW</div>
+    <div style="width:3%;background:var(--llm-red);font-size:10px">3%</div>
+  </div>
+  <div class="llm-legend">
+    <div class="llm-legend-item"><div class="llm-swatch" style="background:var(--llm-green)"></div>Fully LLM-Capable (41 sub-steps)</div>
+    <div class="llm-legend-item"><div class="llm-swatch" style="background:var(--llm-yellow)"></div>Hybrid — LLM drafts, human reviews (99 sub-steps)</div>
+    <div class="llm-legend-item"><div class="llm-swatch" style="background:var(--llm-red)"></div>Human Only — physical action (4 sub-steps)</div>
+  </div>
+</div>
+
+<!-- ═══════════════ OVERVIEW FLOWCHART ═══════════════ -->
+<div class="card">
+  <h2>Overview — Chapter Dependencies</h2>
+  <div class="mermaid-wrap">
+    <pre class="mermaid">
+flowchart TD
+    classDef ch fill:#1E2761,stroke:#1E2761,color:#FFFFFF,stroke-width:2px
+    classDef gate fill:#3B4F8A,stroke:#3B4F8A,color:#FFFFFF,stroke-width:2px
+    classDef final fill:#059669,stroke:#059669,color:#FFFFFF,stroke-width:2px
+
+    Ch1["Ch 1: Foundation Setup\n📊 Financial Reporting"]:::ch
+    Ch2["Ch 2: Face Financial Statements\n📊 Financial Reporting"]:::ch
+    Ch3["Ch 3: Note 1 — Accounting Policies\n📊 Fin. Reporting + ⚖️ Legal"]:::ch
+    Ch4["Ch 4: Quantitative Footnotes\n📊 Fin. Reporting + 💰 Tax + 📈 FP&A"]:::ch
+    Ch5["Ch 5: MD&A — Results\n👔 Management + 📈 FP&A"]:::ch
+    Ch6["Ch 6: MD&A — Liquidity & Risk\n👔 Management + 📈 FP&A"]:::ch
+    Ch7["Ch 7: Part I — Business & Risk\n⚖️ Legal + 👔 Management"]:::ch
+    Ch8["Ch 8: Part II — Controls\n📊 Fin. Reporting + ⚖️ SEC Counsel"]:::ch
+    Ch9["Ch 9: Auditor's Report\n🔍 External Auditor"]:::ch
+    Ch10["Ch 10: Part III — Governance\n⚖️ Legal + 💼 HR/Comp"]:::ch
+    Ch11["Ch 11: Part IV — Exhibits\n⚖️ SEC Counsel"]:::ch
+    Ch12["Ch 12: Final Assembly & QA\n📊 Fin. Reporting + 🔍 Auditor"]:::final
+
+    G1{{"🚧 GATE 1: Foundation Sign-Off\nTB ties to FS • COA mapped"}}:::gate
+    G2{{"🚧 GATE 2: Statements Complete\nAll face statements verified"}}:::gate
+    G3{{"🚧 GATE 3: Content Complete\nAll Parts I-IV drafted"}}:::gate
+    G4{{"✅ GATE 4: Final QC\nZero-variance • Disclosure checklist • Signatures"}}:::gate
+
+    Ch1 --> G1
+    G1 --> Ch2
+    Ch2 --> G2
+    G2 --> Ch3
+    G2 --> Ch4
+    Ch3 --> Ch5
+    Ch3 --> Ch6
+    Ch4 --> Ch7
+    Ch4 --> Ch8
+    Ch5 --> Ch9
+    Ch6 --> Ch9
+    Ch7 --> Ch10
+    Ch8 --> Ch11
+    Ch9 --> G3
+    Ch10 --> G3
+    Ch11 --> G3
+    G3 --> Ch12
+    Ch12 --> G4
+    </pre>
+  </div>
+</div>
+
+<!-- ═══════════════ CRITICAL PATH ═══════════════ -->
+<div class="card">
+  <h2>Critical Path & Timeline</h2>
+  <p style="margin-bottom:14px;font-size:13px;color:var(--muted)">Estimated timeline for a large accelerated filer with complete audit workpapers. Actual duration varies by company complexity, team size, and whether this is a first filing or a roll-forward from prior year.</p>
+  <div style="display:flex;gap:0;flex-wrap:wrap;margin:16px 0;">
+    <div style="flex:1;min-width:100px;padding:12px 8px;text-align:center;border-top:4px solid var(--r-acct);background:var(--r-acct-bg);border-radius:8px 0 0 8px">
+      <div style="font-weight:700;font-size:13px">Foundation</div>
+      <div style="font-size:11px;color:var(--muted)">Ch 1</div>
+      <div style="font-size:12px;font-weight:600;margin-top:4px">Week 1</div>
+    </div>
+    <div style="flex:1.5;min-width:120px;padding:12px 8px;text-align:center;border-top:4px solid var(--r-acct);background:#EFF6FF">
+      <div style="font-weight:700;font-size:13px">Face Statements</div>
+      <div style="font-size:11px;color:var(--muted)">Ch 2</div>
+      <div style="font-size:12px;font-weight:600;margin-top:4px">Weeks 1–2</div>
+    </div>
+    <div style="flex:3;min-width:200px;padding:12px 8px;text-align:center;border-top:4px solid var(--r-fpa);background:var(--r-fpa-bg)">
+      <div style="font-weight:700;font-size:13px">Notes, MD&A, Parts I–III</div>
+      <div style="font-size:11px;color:var(--muted)">Ch 3–11 (parallel workstreams)</div>
+      <div style="font-size:12px;font-weight:600;margin-top:4px">Weeks 3–10</div>
+    </div>
+    <div style="flex:1;min-width:100px;padding:12px 8px;text-align:center;border-top:4px solid var(--r-audit);background:var(--r-audit-bg)">
+      <div style="font-weight:700;font-size:13px">Auditor's Report</div>
+      <div style="font-size:11px;color:var(--muted)">Ch 9</div>
+      <div style="font-size:12px;font-weight:600;margin-top:4px">Weeks 9–11</div>
+    </div>
+    <div style="flex:1.5;min-width:120px;padding:12px 8px;text-align:center;border-top:4px solid #059669;background:#D1FAE5;border-radius:0 8px 8px 0">
+      <div style="font-weight:700;font-size:13px">Assembly & QA</div>
+      <div style="font-size:11px;color:var(--muted)">Ch 12</div>
+      <div style="font-size:12px;font-weight:600;margin-top:4px">Weeks 11–14</div>
+    </div>
+  </div>
+  <p style="font-size:12px;color:var(--muted);text-align:center;margin-top:8px">⚡ With AI acceleration: estimated 5–8 weeks (50–60% time reduction on GREEN + YELLOW sub-steps)</p>
+</div>
+
+<!-- ═══════════════ CHAPTER DETAIL ═══════════════ -->
+<div class="card">
+  <h2>Chapter-by-Chapter Detail</h2>
+  <p style="margin-bottom:16px;font-size:13px;color:var(--muted)">Click any chapter to expand. Each step shows the primary responsible role and LLM capability classification.</p>
+
+  <div class="chapter-grid" id="chapters">
+  </div>
+</div>
+
+<!-- ═══════════════ GLOSSARY ═══════════════ -->
+<div class="card">
+  <h2>Key Terms</h2>
+  <div class="glossary-grid">
+    <div class="glossary-item"><span class="glossary-term">10-K</span><span class="glossary-def">SEC annual report filing for public companies</span></div>
+    <div class="glossary-item"><span class="glossary-term">MD&A</span><span class="glossary-def">Management's Discussion and Analysis of financial results</span></div>
+    <div class="glossary-item"><span class="glossary-term">TB</span><span class="glossary-def">Trial Balance — ledger of all account balances</span></div>
+    <div class="glossary-item"><span class="glossary-term">COA</span><span class="glossary-def">Chart of Accounts — account numbering structure</span></div>
+    <div class="glossary-item"><span class="glossary-term">GAAP</span><span class="glossary-def">Generally Accepted Accounting Principles (U.S.)</span></div>
+    <div class="glossary-item"><span class="glossary-term">ASC</span><span class="glossary-def">Accounting Standards Codification (FASB)</span></div>
+    <div class="glossary-item"><span class="glossary-term">SOX 302/404</span><span class="glossary-def">Sarbanes-Oxley certification and ICFR requirements</span></div>
+    <div class="glossary-item"><span class="glossary-term">ICFR</span><span class="glossary-def">Internal Control over Financial Reporting</span></div>
+    <div class="glossary-item"><span class="glossary-term">CAM</span><span class="glossary-def">Critical Audit Matter — auditor-identified risk areas</span></div>
+    <div class="glossary-item"><span class="glossary-term">PCAOB</span><span class="glossary-def">Public Company Accounting Oversight Board</span></div>
+    <div class="glossary-item"><span class="glossary-term">EDGAR</span><span class="glossary-def">SEC electronic filing system</span></div>
+    <div class="glossary-item"><span class="glossary-term">XBRL</span><span class="glossary-def">eXtensible Business Reporting Language (inline tagging)</span></div>
+    <div class="glossary-item"><span class="glossary-term">ROU Asset</span><span class="glossary-def">Right-of-Use asset under ASC 842 lease accounting</span></div>
+    <div class="glossary-item"><span class="glossary-term">DTA / DTL</span><span class="glossary-def">Deferred Tax Asset / Deferred Tax Liability</span></div>
+    <div class="glossary-item"><span class="glossary-term">EPS</span><span class="glossary-def">Earnings Per Share (basic and diluted)</span></div>
+    <div class="glossary-item"><span class="glossary-term">CD&A</span><span class="glossary-def">Compensation Discussion & Analysis (proxy content)</span></div>
+    <div class="glossary-item"><span class="glossary-term">VDR</span><span class="glossary-def">Virtual Data Room — central repository for source documents</span></div>
+    <div class="glossary-item"><span class="glossary-term">Reg S-K / S-X</span><span class="glossary-def">SEC regulations for non-financial and financial disclosures</span></div>
+  </div>
+</div>
+
+</div><!-- container -->
+
+<div class="footer">
+  Form 10-K Production Workflow v1 — February 2026 — Generalised reference (not company-specific)
+</div>
+
+<script>
+// ============================================================
+// CHAPTER DATA — generalised, with role attribution
+// ============================================================
+const R = {
+  ACCT: { name: "Financial Reporting", bg: "#DBEAFE", color: "#2563EB" },
+  AUDIT: { name: "External Auditor", bg: "#EDE9FE", color: "#7C3AED" },
+  MGMT: { name: "Management / CFO", bg: "#D1FAE5", color: "#059669" },
+  LEGAL: { name: "Internal Legal", bg: "#FFEDD5", color: "#EA580C" },
+  SEC: { name: "SEC Counsel", bg: "#FEE2E2", color: "#DC2626" },
+  TAX: { name: "Tax", bg: "#CFFAFE", color: "#0891B2" },
+  FPA: { name: "FP&A / Treasury", bg: "#FEF9C3", color: "#CA8A04" },
+  HR: { name: "Comp / HR", bg: "#FCE7F3", color: "#DB2777" }
+};
+const L = { G: { label: "GREEN", bg: "#D1FAE5", color: "#059669" }, Y: { label: "YELLOW", bg: "#FEF9C3", color: "#CA8A04" }, R: { label: "RED", bg: "#FEE2E2", color: "#DC2626" } };
+
+const chapters = [
+  { num: 1, title: "Foundation Setup", steps: "1–4", sub: "6 sub-steps", counts: "4G / 2Y / 0R",
+    gate: { id: "GATE 1", text: "Foundation Sign-Off — Trial Balance ties to face statements, Chart of Accounts mapped to all financial statement lines" },
+    items: [
+      { n: "1", desc: "Load and verify Source Data Pack against the filed 10-K (15+ anchor figures)", role: R.ACCT, llm: L.G },
+      { n: "2a", desc: "Verify Trial Balance: accounting equation, category totals, segment revenue", role: R.ACCT, llm: L.G },
+      { n: "2b", desc: "Run TB-to-financial-statement tie-out proof", role: R.ACCT, llm: L.Y },
+      { n: "3", desc: "Load Chart of Accounts and confirm all accounts map to financial statement lines", role: R.ACCT, llm: L.G },
+      { n: "4", desc: "Confirm comparative period data (current year + 2 priors) across all statements", role: R.ACCT, llm: L.G },
+    ]
+  },
+  { num: 2, title: "Face Financial Statements", steps: "5–8A", sub: "10 sub-steps", counts: "8G / 2Y / 0R",
+    gate: { id: "GATE 2", text: "Statements Complete — All four face statements verified, cross-statement tie-outs confirmed" },
+    items: [
+      { n: "5a", desc: "Build Consolidated Statements of Income from TB revenue and expense accounts (3 years)", role: R.ACCT, llm: L.G },
+      { n: "5b", desc: "Format three-column table with line-item headers and EPS", role: R.ACCT, llm: L.G },
+      { n: "6a", desc: "Build Consolidated Balance Sheets from TB asset, liability, and equity accounts (2 years)", role: R.ACCT, llm: L.G },
+      { n: "6b", desc: "Verify accounting equation (Total Assets = Total Liabilities + Total Equity)", role: R.ACCT, llm: L.G },
+      { n: "7a", desc: "Build Consolidated Statements of Cash Flows from cash flow reconciliation workpaper", role: R.ACCT, llm: L.G },
+      { n: "7b", desc: "Verify ending cash ties to Balance Sheet cash line", role: R.ACCT, llm: L.G },
+      { n: "8a", desc: "Build Consolidated Statements of Equity from equity rollforward workpaper (3 years)", role: R.ACCT, llm: L.G },
+      { n: "8b", desc: "Verify ending equity ties to Balance Sheet equity total", role: R.ACCT, llm: L.G },
+      { n: "8c", desc: "Apply Reg S-X formatting: column headers, rounding notes, per-share data", role: R.ACCT, llm: L.Y },
+      { n: "8d", desc: "Cross-verify all inter-statement linkages (IS→RE→BS→CF→BS)", role: R.ACCT, llm: L.Y },
+    ]
+  },
+  { num: 3, title: "Note 1 — Accounting Policies", steps: "9–16", sub: "17 sub-steps", counts: "5G / 12Y / 0R",
+    items: [
+      { n: "9a", desc: "Draft basis of presentation (GAAP, consolidation, fiscal year)", role: R.ACCT, llm: L.Y },
+      { n: "9b", desc: "Draft use of estimates disclosure with key judgment areas", role: R.ACCT, llm: L.Y },
+      { n: "10a", desc: "Extract revenue recognition figures from workpapers", role: R.ACCT, llm: L.G },
+      { n: "10b", desc: "Draft revenue recognition policies (ASC 606): merchandise, membership fees, rewards", role: R.ACCT, llm: L.Y },
+      { n: "11a", desc: "Extract inventory valuation and PP&E figures from workpapers", role: R.ACCT, llm: L.G },
+      { n: "11b", desc: "Draft inventory policy (cost method, LCNRV, reserves)", role: R.ACCT, llm: L.Y },
+      { n: "11c", desc: "Draft PP&E policy (capitalisation thresholds, depreciation, impairment)", role: R.ACCT, llm: L.Y },
+      { n: "11d", desc: "Draft lease policy (ASC 842: classification, measurement, discount rate)", role: R.ACCT, llm: L.Y },
+      { n: "12a", desc: "Extract debt and interest expense figures from workpapers", role: R.ACCT, llm: L.G },
+      { n: "12b", desc: "Draft debt recognition and effective interest method policy", role: R.ACCT, llm: L.Y },
+      { n: "13a", desc: "Extract deferred tax asset/liability categories from workpapers", role: R.TAX, llm: L.G },
+      { n: "13b", desc: "Draft tax methodology: deferred taxes, valuation allowance, uncertain tax positions", role: R.TAX, llm: L.Y },
+      { n: "14a", desc: "Extract stock-based compensation figures from workpapers", role: R.ACCT, llm: L.G },
+      { n: "14b", desc: "Draft stock comp policy (ASC 718: grant-date FV, forfeitures, net settlement)", role: R.ACCT, llm: L.Y },
+      { n: "15a", desc: "Extract cash, investments, and FX translation data from workpapers", role: R.FPA, llm: L.G },
+      { n: "15b", desc: "Draft cash equivalents, investment classification, and FX translation policies", role: R.ACCT, llm: L.Y },
+      { n: "16a", desc: "Draft segment reporting policy (ASC 280: CODM, performance measure)", role: R.FPA, llm: L.Y },
+    ]
+  },
+  { num: 4, title: "Quantitative Footnotes (Notes 2–12)", steps: "17–26", sub: "20 sub-steps", counts: "1G / 19Y / 0R",
+    items: [
+      { n: "17a", desc: "Build investment schedule and fair value hierarchy tables (ASC 820)", role: R.FPA, llm: L.Y },
+      { n: "17b", desc: "Write supporting narrative for investment classification and valuation", role: R.FPA, llm: L.Y },
+      { n: "18a", desc: "Build debt instrument table, maturity schedule, interest reconciliation (ASC 470)", role: R.FPA, llm: L.Y },
+      { n: "18b", desc: "Write debt narrative (terms, covenants, credit facility description)", role: R.FPA, llm: L.Y },
+      { n: "19a", desc: "Build lease tables: ROU assets, liabilities, maturity schedule, expense (ASC 842)", role: R.ACCT, llm: L.Y },
+      { n: "19b", desc: "Write lease narrative (classification, discount rate methodology, terms)", role: R.ACCT, llm: L.Y },
+      { n: "20a", desc: "Build equity tables: share activity, dividends, repurchases, AOCI (ASC 505)", role: R.ACCT, llm: L.Y },
+      { n: "20b", desc: "Write equity narrative (authorised shares, repurchase programme, treasury stock)", role: R.ACCT, llm: L.Y },
+      { n: "21a", desc: "Build stock comp tables: grant/vesting activity, expense allocation (ASC 718)", role: R.ACCT, llm: L.Y },
+      { n: "21b", desc: "Write stock comp narrative (plan description, expense recognition, forfeitures)", role: R.HR, llm: L.Y },
+      { n: "22a", desc: "Build tax tables: provision, DTA/DTL rollforward, rate reconciliation, UTP (ASC 740)", role: R.TAX, llm: L.Y },
+      { n: "22b", desc: "Write tax narrative (rate drivers, valuation allowance assessment, open years)", role: R.TAX, llm: L.Y },
+      { n: "23", desc: "Build EPS calculation table — basic and diluted (ASC 260)", role: R.ACCT, llm: L.G },
+      { n: "24a", desc: "Build commitment and contingency tables (purchase commitments, lease commitments)", role: R.LEGAL, llm: L.Y },
+      { n: "24b", desc: "Draft self-insurance reserve and legal contingency disclosures (ASC 450)", role: R.LEGAL, llm: L.Y },
+      { n: "24c", desc: "Assess probability of loss outcomes for contingencies", role: R.LEGAL, llm: L.Y },
+      { n: "25a", desc: "Build segment reporting tables: revenue, operating income, assets, CapEx, D&A (ASC 280)", role: R.FPA, llm: L.Y },
+      { n: "25b", desc: "Write segment narrative (measurement basis, intersegment eliminations)", role: R.FPA, llm: L.Y },
+      { n: "26a", desc: "Build related party transactions table", role: R.LEGAL, llm: L.Y },
+      { n: "26b", desc: "Write related party narrative and arm's-length assessment", role: R.LEGAL, llm: L.Y },
+    ]
+  },
+  { num: 5, title: "MD&A — Results of Operations", steps: "27–31", sub: "13 sub-steps", counts: "1G / 12Y / 0R",
+    items: [
+      { n: "27a", desc: "Draft MD&A overview: key performance drivers, comparable sales definition", role: R.MGMT, llm: L.Y },
+      { n: "27b", desc: "Compile highlights summary (revenue growth, margin changes, EPS)", role: R.FPA, llm: L.G },
+      { n: "28a", desc: "Draft revenue discussion: growth drivers, volume vs. price, FX and gasoline impacts", role: R.FPA, llm: L.Y },
+      { n: "28b", desc: "Draft membership fee / subscription revenue discussion", role: R.FPA, llm: L.Y },
+      { n: "29a", desc: "Draft gross margin analysis: basis point movements, category mix effects", role: R.FPA, llm: L.Y },
+      { n: "29b", desc: "Draft cost of goods discussion: input cost inflation, inventory adjustments", role: R.FPA, llm: L.Y },
+      { n: "30a", desc: "Draft SG&A discussion: operating leverage, labour costs, new-store costs", role: R.FPA, llm: L.Y },
+      { n: "30b", desc: "Draft segment operating income discussion by reportable segment", role: R.FPA, llm: L.Y },
+      { n: "31a", desc: "Draft below-the-line items: interest expense/income, FX gains/losses", role: R.FPA, llm: L.Y },
+      { n: "31b", desc: "Draft effective tax rate discussion with discrete items", role: R.TAX, llm: L.Y },
+      { n: "31c", desc: "Draft net income and EPS summary with year-over-year bridge", role: R.FPA, llm: L.Y },
+      { n: "31d", desc: "Build MD&A results summary table (3-year comparison)", role: R.FPA, llm: L.Y },
+      { n: "31e", desc: "Draft comparable sales table with FX and gasoline adjustments", role: R.FPA, llm: L.Y },
+    ]
+  },
+  { num: 6, title: "MD&A — Liquidity & Market Risk", steps: "32–36", sub: "16 sub-steps", counts: "2G / 14Y / 0R",
+    items: [
+      { n: "32a", desc: "Draft liquidity overview: sources of cash, material obligations", role: R.FPA, llm: L.Y },
+      { n: "32b", desc: "Draft operating cash flow discussion with working capital movements", role: R.FPA, llm: L.Y },
+      { n: "33a", desc: "Draft investing activities narrative: CapEx, acquisitions, investments", role: R.FPA, llm: L.Y },
+      { n: "33b", desc: "Draft capital expenditure plans and warehouse/store opening guidance", role: R.MGMT, llm: L.Y },
+      { n: "34a", desc: "Draft financing activities: debt issuance/repayment, dividends, buybacks", role: R.FPA, llm: L.Y },
+      { n: "34b", desc: "Draft credit facility and commercial paper programme descriptions", role: R.FPA, llm: L.Y },
+      { n: "34c", desc: "Draft off-balance sheet arrangements disclosure", role: R.ACCT, llm: L.Y },
+      { n: "35a", desc: "Identify and draft critical accounting estimates (2–4 estimates)", role: R.ACCT, llm: L.Y },
+      { n: "35b", desc: "For each estimate: describe methodology, sensitivity, and potential impact", role: R.ACCT, llm: L.Y },
+      { n: "36a", desc: "Draft interest rate risk disclosure with sensitivity analysis", role: R.FPA, llm: L.G },
+      { n: "36b", desc: "Draft foreign currency risk disclosure with hedging programme description", role: R.FPA, llm: L.G },
+      { n: "36c", desc: "Build market risk summary tables (rate scenarios, notional amounts)", role: R.FPA, llm: L.Y },
+      { n: "36d", desc: "Draft commodity and credit risk disclosures if applicable", role: R.FPA, llm: L.Y },
+      { n: "36e", desc: "Draft new accounting pronouncements / recently adopted standards", role: R.ACCT, llm: L.Y },
+      { n: "36f", desc: "Draft contractual obligations table (debt, leases, purchase commitments)", role: R.FPA, llm: L.Y },
+      { n: "36g", desc: "Draft inflation and tariff impact discussion", role: R.MGMT, llm: L.Y },
+    ]
+  },
+  { num: 7, title: "Part I — Business, Properties, Risk Factors", steps: "37–41", sub: "13 sub-steps", counts: "4G / 9Y / 0R",
+    items: [
+      { n: "37a", desc: "Draft Item 1 business description: operations model, products, distribution", role: R.MGMT, llm: L.Y },
+      { n: "37b", desc: "Draft membership/subscription model description and renewal rates", role: R.MGMT, llm: L.Y },
+      { n: "37c", desc: "Draft human capital disclosures (employee counts, DEI, benefits)", role: R.HR, llm: L.Y },
+      { n: "37d", desc: "Draft competitive landscape and seasonality discussion", role: R.MGMT, llm: L.Y },
+      { n: "38a", desc: "Build Item 2 properties table (locations by type: owned vs. leased)", role: R.ACCT, llm: L.G },
+      { n: "38b", desc: "Draft properties narrative (square footage, distribution facilities)", role: R.ACCT, llm: L.G },
+      { n: "39a", desc: "Draft Item 1A risk factors by category (business, operational, financial, legal)", role: R.LEGAL, llm: L.Y },
+      { n: "39b", desc: "Ensure risk factors cover tariffs/trade, cybersecurity, labour, and regulation", role: R.LEGAL, llm: L.Y },
+      { n: "40a", desc: "Draft Item 1B (unresolved staff comments) — typically negative confirmation", role: R.SEC, llm: L.G },
+      { n: "40b", desc: "Draft Item 1C cybersecurity disclosure (governance, risk management, incidents)", role: R.LEGAL, llm: L.Y },
+      { n: "40c", desc: "Draft Item 4 (mine safety) — typically not applicable", role: R.LEGAL, llm: L.G },
+      { n: "41a", desc: "Draft Item 3 legal proceedings (cross-reference to Note 10 if applicable)", role: R.LEGAL, llm: L.Y },
+      { n: "41b", desc: "Assess materiality of pending litigation for disclosure threshold", role: R.LEGAL, llm: L.Y },
+    ]
+  },
+  { num: 8, title: "Part II — Market Info & Controls", steps: "42–44", sub: "9 sub-steps", counts: "5G / 4Y / 0R",
+    items: [
+      { n: "42a", desc: "Draft Item 5 market information (exchange, ticker, record holders)", role: R.SEC, llm: L.G },
+      { n: "42b", desc: "Build stock repurchase table (monthly detail for Q4)", role: R.ACCT, llm: L.G },
+      { n: "42c", desc: "Draft dividend policy narrative", role: R.FPA, llm: L.Y },
+      { n: "43a", desc: "Draft Item 9A SOX 302 disclosure effectiveness conclusion", role: R.ACCT, llm: L.Y },
+      { n: "43b", desc: "Draft Item 9A SOX 404 ICFR management assessment", role: R.ACCT, llm: L.Y },
+      { n: "43c", desc: "Draft changes in ICFR statement (typically no material changes)", role: R.ACCT, llm: L.G },
+      { n: "44a", desc: "Draft Item 9 (legal proceedings supplement) — typically cross-reference", role: R.LEGAL, llm: L.G },
+      { n: "44b", desc: "Draft Item 9B (other information) — typically none", role: R.SEC, llm: L.G },
+      { n: "44c", desc: "Draft Item 9C (disclosure regarding foreign jurisdictions) — if applicable", role: R.SEC, llm: L.Y },
+    ]
+  },
+  { num: 9, title: "Auditor's Report", steps: "45–47", sub: "7 sub-steps", counts: "1G / 6Y / 0R",
+    items: [
+      { n: "45a", desc: "Draft opinion paragraph naming all financial statements and periods covered", role: R.AUDIT, llm: L.Y },
+      { n: "45b", desc: "Draft basis for opinion paragraph (PCAOB standards, independence)", role: R.AUDIT, llm: L.Y },
+      { n: "46a", desc: "Select which matters qualify as Critical Audit Matters (CAMs)", role: R.AUDIT, llm: L.Y },
+      { n: "46b", desc: "Draft CAM descriptions: why identified, how addressed in the audit", role: R.AUDIT, llm: L.Y },
+      { n: "47a", desc: "Draft ICFR opinion (unqualified / adverse, framework reference)", role: R.AUDIT, llm: L.Y },
+      { n: "47b", desc: "Write auditor and management responsibilities sections", role: R.AUDIT, llm: L.Y },
+      { n: "47c", desc: "Assemble signature block (firm name, city, date, tenure, PCAOB ID)", role: R.AUDIT, llm: L.G },
+    ]
+  },
+  { num: 10, title: "Part III — Corporate Governance", steps: "48–51", sub: "12 sub-steps", counts: "4G / 8Y / 0R",
+    items: [
+      { n: "48a", desc: "Build Board of Directors table (name, age, tenure, committees)", role: R.LEGAL, llm: L.Y },
+      { n: "48b", desc: "Build Executive Officers table", role: R.LEGAL, llm: L.G },
+      { n: "48c", desc: "Write financial expert designation and code of ethics disclosure", role: R.LEGAL, llm: L.Y },
+      { n: "49a", desc: "Build Summary Compensation Table (SCT) from comp workpapers", role: R.HR, llm: L.Y },
+      { n: "49b", desc: "Write Compensation Discussion & Analysis (CD&A) narrative", role: R.HR, llm: L.Y },
+      { n: "49c", desc: "Determine compensation programme design and pay-performance alignment", role: R.HR, llm: L.Y },
+      { n: "50a", desc: "Build beneficial ownership table (institutions + directors/officers)", role: R.SEC, llm: L.Y },
+      { n: "50b", desc: "Build equity compensation plan information table", role: R.ACCT, llm: L.G },
+      { n: "50c", desc: "Source institutional ownership data (13G/13F filings)", role: R.SEC, llm: L.Y },
+      { n: "51a", desc: "Write related party transactions (cross-reference to Note 12)", role: R.LEGAL, llm: L.G },
+      { n: "51b", desc: "Build accountant fees table (audit, audit-related, tax, all other — 2 years)", role: R.AUDIT, llm: L.G },
+      { n: "51c", desc: "Write Audit Committee pre-approval policy statement", role: R.AUDIT, llm: L.Y },
+    ]
+  },
+  { num: 11, title: "Part IV — Exhibits & Certifications", steps: "52–53", sub: "5 sub-steps", counts: "3G / 2Y / 0R",
+    items: [
+      { n: "52a", desc: "Build exhibit index (20+ exhibits with filed/incorporated-by-reference status)", role: R.SEC, llm: L.Y },
+      { n: "52b", desc: "Draft SOX Section 302 certifications (CEO and CFO — Exhibits 31.1, 31.2)", role: R.SEC, llm: L.G },
+      { n: "52c", desc: "Draft SOX Section 906 certification (Exhibit 32.1)", role: R.SEC, llm: L.G },
+      { n: "53a", desc: "Write Form 10-K Summary election disclosure (Item 16)", role: R.SEC, llm: L.G },
+      { n: "53b", desc: "Document XBRL/iXBRL tagging requirements for filing agent", role: R.ACCT, llm: L.Y },
+    ]
+  },
+  { num: 12, title: "Final Assembly & Quality Verification", steps: "54–64", sub: "16 sub-steps", counts: "3G / 9Y / 4R",
+    gate: { id: "GATE 4", text: "Final QC — Zero-variance verification, disclosure checklist complete, all signatures obtained" },
+    items: [
+      { n: "54", desc: "Final cross-reference verification: verify all key figures match across all locations", role: R.ACCT, llm: L.Y },
+      { n: "55a", desc: "Run comprehensive disclosure checklist (Reg S-K and S-X requirements)", role: R.ACCT, llm: L.Y },
+      { n: "55b", desc: "Run row-by-row financial statement tie-out to workpapers", role: R.ACCT, llm: L.Y },
+      { n: "56a", desc: "Verify all booked audit adjustments reflected in final Trial Balance", role: R.AUDIT, llm: L.Y },
+      { n: "56b", desc: "Assess aggregate passed adjustments against materiality threshold", role: R.AUDIT, llm: L.Y },
+      { n: "56c", desc: "Obtain signed Management Representation Letter (CEO/CFO)", role: R.MGMT, llm: L.R },
+      { n: "57", desc: "Apply conflict resolution protocol for any remaining data discrepancies", role: R.ACCT, llm: L.Y },
+      { n: "58", desc: "Assemble complete document in SEC-prescribed order (Parts I–IV)", role: R.ACCT, llm: L.G },
+      { n: "59", desc: "Confirm zero-plugs policy: no unexplained differences anywhere in the filing", role: R.ACCT, llm: L.Y },
+      { n: "60", desc: "Track all new workpapers created during assembly for VDR completeness", role: R.ACCT, llm: L.G },
+      { n: "61", desc: "CEO, CFO, Controller, and majority of Board sign and date the 10-K", role: R.MGMT, llm: L.R },
+      { n: "62", desc: "Final proofread: company name, dates, location counts, auditor name", role: R.ACCT, llm: L.G },
+      { n: "63a", desc: "Verify all quality gates (1–3) achieved and documented", role: R.ACCT, llm: L.Y },
+      { n: "63b", desc: "Quality gate sign-off by QC lead", role: R.AUDIT, llm: L.R },
+      { n: "64a", desc: "Assemble handoff package for EDGAR filing agent", role: R.SEC, llm: L.Y },
+      { n: "64b", desc: "Certify production readiness and authorise filing", role: R.MGMT, llm: L.R },
+    ]
+  }
+];
+
+// ============================================================
+// RENDER
+// ============================================================
+const container = document.getElementById("chapters");
+
+chapters.forEach((ch, ci) => {
+  const card = document.createElement("div");
+  card.className = "chapter-card";
+
+  const header = document.createElement("div");
+  header.className = "chapter-header";
+  header.innerHTML = `
+    <span class="ch-num">${ch.num}</span>
+    <span class="ch-title">${ch.title}</span>
+    <span class="ch-meta">
+      <span>Steps ${ch.steps}</span>
+      <span>${ch.sub}</span>
+      <span>${ch.counts}</span>
+    </span>
+    <span class="ch-toggle">▼</span>
+  `;
+
+  const body = document.createElement("div");
+  body.className = "chapter-body";
+
+  // Gate at top if exists and it's a "before" gate
+  if (ch.gate && ch.num === 1) {
+    body.innerHTML += `<div class="gate-row"><span class="gate-icon">🚧</span> ${ch.gate.id}: ${ch.gate.text}</div>`;
+  }
+
+  ch.items.forEach(item => {
+    const roleTag = `<span class="role-tag" style="background:${item.role.bg};color:${item.role.color}">${item.role.name}</span>`;
+    const llmTag = `<span class="llm-tag" style="background:${item.llm.bg};color:${item.llm.color}">${item.llm.label}</span>`;
+    body.innerHTML += `<div class="step-row">
+      <span class="step-num">${item.n}</span>
+      <span class="step-desc">${item.desc}</span>
+      ${roleTag}
+      ${llmTag}
+    </div>`;
+  });
+
+  // Gate at bottom
+  if (ch.gate && ch.num !== 1) {
+    body.innerHTML += `<div class="gate-row"><span class="gate-icon">🚧</span> ${ch.gate.id}: ${ch.gate.text}</div>`;
+  }
+
+  header.addEventListener("click", () => {
+    body.classList.toggle("open");
+    header.querySelector(".ch-toggle").style.transform = body.classList.contains("open") ? "rotate(180deg)" : "";
+  });
+
+  card.appendChild(header);
+  card.appendChild(body);
+  container.appendChild(card);
+});
+
+// Auto-open first chapter
+document.querySelector(".chapter-body").classList.add("open");
+
+// Init Mermaid
+mermaid.initialize({ startOnLoad: true, theme: "base",
+  themeVariables: { primaryColor: "#1E2761", primaryBorderColor: "#1E2761", primaryTextColor: "#FFFFFF", lineColor: "#6B7280" },
+  flowchart: { curve: "basis", padding: 16 }
+});
+</script>
+
+</body>
+</html>
